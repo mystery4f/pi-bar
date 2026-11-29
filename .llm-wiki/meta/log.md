@@ -38,3 +38,6 @@
 ## [2026-11-20T12:32:55.596Z] observe
 - slug: "obs-2026-11-20-pi-bar-dir-cwd-git", title: "pi-bar dir 取会话 cwd，非 git 目录无分支段属正常", relevance: "medium"
 
+## [2026-11-29T12:44:21.679Z] observe
+- slug: "obs-2026-11-29-pi-bar-pi-lens", title: "pi-bar × pi-lens：行归属契约与去重规则定案", relevance: "high"
+

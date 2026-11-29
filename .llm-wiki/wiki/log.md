@@ -1,5 +1,9 @@
 # Wiki Update Log
 
+## 2026-11-29
+
+- **observe**: {"relevance":"high","slug":"obs-2026-11-29-pi-bar-pi-lens","title":"pi-bar × pi-lens：行归属契约与去重规则定案"}
+
 ## 2026-11-20
 
 - **observe**: {"relevance":"medium","slug":"obs-2026-11-20-pi-bar-dir-cwd-git","title":"pi-bar dir 取会话 cwd，非 git 目录无分支段属正常"}

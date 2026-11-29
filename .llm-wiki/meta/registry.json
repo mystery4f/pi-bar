@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "last_updated": "2026-11-20T12:32:55.616Z",
+  "last_updated": "2026-11-29T12:44:21.692Z",
   "pages": {
     "sources/collapse-ladder-drop-one-segment-per-step": {
       "type": "source",
@@ -45,6 +45,24 @@
       "source_context": "pi-bar 目录/分支段排查",
       "created": "2026-11-20",
       "updated": "2026-11-20"
+    },
+    "sources/obs-2026-11-29-pi-bar-pi-lens": {
+      "type": "source",
+      "title": "Observation: pi-bar × pi-lens：行归属契约与去重规则定案",
+      "tags": [
+        "pi-bar",
+        "pi-lens",
+        "tui",
+        "layout",
+        "contract"
+      ],
+      "status": "observation",
+      "slug": "obs-2026-11-29-pi-bar-pi-lens",
+      "relevance": "high",
+      "observed_at": "2026-11-29T12:44:21.670Z",
+      "source_context": "pi-bar 与 pi-lens 同时安装时的 chrome 行冲突",
+      "created": "2026-11-29",
+      "updated": "2026-11-29"
     },
     "sources/pi-bar-rate-accounting": {
       "type": "source",
