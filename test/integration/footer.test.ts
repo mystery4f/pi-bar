@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, expect, it, vi } from 'vitest';
 import piBar from '../../src/index.ts';
 import { createHarness, type Harness, stripAnsi } from '../support/fake-pi.ts';
+
+import { piLensShape } from '../support/pi-lens-shape.ts';
 
 let harness: Harness;
 
@@ -13,6 +15,13 @@ const install = (options?: Parameters<typeof createHarness>[0]): Harness => {
   piBar(harness.pi);
   harness.emit('session_start');
   return harness;
+};
+
+/** A throwaway config file: the entry point must never read the developer's own TOML. */
+const configFile = (lines: string[]): string => {
+  const configPath = join(mkdtempSync(join(tmpdir(), 'pi-bar-config-')), 'pi-bar.toml');
+  writeFileSync(configPath, `${lines.join('\n')}\n`, 'utf8');
+  return configPath;
 };
 
 beforeEach(() => {
@@ -91,6 +100,55 @@ it('lists every status key on the report row, one segment per key', () => {
   expect(reported).toHaveLength(1);
   expect(reported[0]).toContain('3/8');
   expect(reported[0]).toContain('lint ok');
+});
+
+it('keeps the pi-lens summary on the report row without repeating its key', () => {
+  // What a pi-lens install publishes once its own widget is off: a summary, a short
+  // LSP chip, and nothing above the bar.
+  const bar = piLensShape();
+
+  for (const width of [120, 200]) {
+    const rendered = bar.plain(width);
+
+    // pi-bar's contract is three rows of its own, whatever sits above it.
+    expect(rendered.rows).toHaveLength(3);
+    expect(rendered.widthOf(2)).toBeLessThanOrEqual(width);
+
+    const reported = rendered.rows[2] ?? '';
+    expect(reported).toContain('lens ●2E !2W');
+    // The key the value already repeats stays off, so the LSP fact appears once.
+    expect(reported).toContain('LSP ✓');
+    expect(reported).not.toContain('pi-lens-issues');
+    expect(reported).not.toContain('pi-lens-lsp');
+    expect(reported.match(/●2E/g) ?? []).toHaveLength(1);
+  }
+
+  // The bar owns three rows and nothing else: it never mounts a widget of its own.
+  expect(bar.widgets().size).toBe(0);
+});
+
+it('hides a status whose value says there is nothing to report', () => {
+  // pi-lens publishes `✓ clean` whenever nothing is wrong; a constant word is noise.
+  const bar = install({
+    configPath: configFile(['[statuses]', 'hide_values = ["✓ clean"]']),
+  });
+  bar.setStatus('pi-lens-issues', '✓ clean');
+  bar.setStatus('pi-lens-lsp', 'LSP ✓');
+
+  const reported = bar.plain(150).rows[2] ?? '';
+  expect(reported).not.toContain('clean');
+  expect(reported).toContain('LSP ✓');
+});
+
+it('renders the chrome captured in test/golden at 120 and 200 columns', () => {
+  const bar = piLensShape();
+
+  for (const width of [120, 200]) {
+    // Captured from the harness rather than a screenshot: the golden is the text the
+    // terminal receives, trailing padding included.
+    const captured = readFileSync(join('test', 'golden', `chrome-${width}.txt`), 'utf8');
+    expect(`${bar.plain(width).rows.join('\n')}\n`).toBe(captured);
+  }
 });
 
 it('shows the running tool on the working row and clears it afterwards', () => {

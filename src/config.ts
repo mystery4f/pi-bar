@@ -36,6 +36,10 @@ export interface BarConfig {
   style: BarStyle;
   segments: SegmentToggles;
   maxStatusItems: number;
+  /** Status key replacements; an empty label keeps the value and drops the key. */
+  statusLabels: Record<string, string>;
+  /** Status values dropped entirely, e.g. a word that only means "nothing to report". */
+  hiddenStatusValues: string[];
   /** Seconds of history the rates average over; 0 means the whole session. */
   rateWindowSeconds: number;
   colors: Partial<Record<keyof typeof PALETTE, RGB>>;
@@ -60,6 +64,8 @@ export const DEFAULT_CONFIG: BarConfig = {
     providers: true,
   },
   maxStatusItems: 6,
+  statusLabels: {},
+  hiddenStatusValues: [],
   rateWindowSeconds: 0,
   colors: {},
 };
@@ -100,6 +106,8 @@ export function readConfig(raw: unknown, warn: (message: string) => void = () =>
   const config: BarConfig = {
     ...DEFAULT_CONFIG,
     segments: { ...DEFAULT_CONFIG.segments },
+    statusLabels: {},
+    hiddenStatusValues: [],
     colors: {},
   };
 
@@ -127,6 +135,24 @@ export function readConfig(raw: unknown, warn: (message: string) => void = () =>
     const value = statuses.max_items;
     if (typeof value === 'number' && Number.isInteger(value) && value >= 0) config.maxStatusItems = value;
     else warn('statuses.max_items: expected a whole number of 0 or more');
+  }
+
+  if (isRecord(statuses)) {
+    const labels = statuses.labels;
+    if (isRecord(labels)) {
+      for (const [key, label] of Object.entries(labels)) {
+        if (typeof label === 'string') config.statusLabels[key] = label;
+        else warn(`statuses.labels.${key}: expected a string`);
+      }
+    }
+
+    const hidden = statuses.hide_values;
+    if (Array.isArray(hidden)) {
+      for (const value of hidden) {
+        if (typeof value === 'string') config.hiddenStatusValues.push(value);
+        else warn('statuses.hide_values: expected a list of strings');
+      }
+    }
   }
 
   const rate = raw.rate;
@@ -217,6 +243,14 @@ providers = true  # provider count, only shown above one
 [statuses]
 # How many extension statuses the third row may show.
 max_items = 6
+
+# Values never shown, e.g. a word that only means "nothing to report".
+hide_values = []
+
+# A shorter name for a status key. A key the value already repeats stays off anyway;
+# an empty label keeps the value and drops the key.
+[statuses.labels]
+# issues = "lens"
 
 [rate]
 # Seconds of history the rates average over, 0-120. 0 (default) averages the whole session.

@@ -296,17 +296,21 @@ export function createBar(tui: TUI, config: BarConfig): Bar {
     // repeats its own key and carries its own colours, so both are normalised away here:
     // the key is dropped when the value already says it, and the palette wins.
     const statusSegments: Segment[] = [...footerData.getExtensionStatuses().entries()]
+      .map(([key, text]) => [key, stripAnsi(text)] as const)
+      .filter(([, value]) => !config.hiddenStatusValues.includes(value))
       .slice(0, config.maxStatusItems)
-      .map(([key, text]) => {
-        const value = stripAnsi(text);
-        const keyRoot = key.toLowerCase().split(/[-_.\s]/)[0] ?? key.toLowerCase();
-        const repeatsKey =
-          value.toLowerCase().includes(key.toLowerCase()) ||
-          (keyRoot.length >= 3 && value.toLowerCase().startsWith(keyRoot));
+      .map(([key, value]) => {
+        const shown = config.statusLabels[key] ?? key;
+        // Any whole word of the key the value already carries is a repetition, so the key
+        // stays off; a two-letter fragment such as `pi` says nothing and never matches.
+        const repeatsKey = shown
+          .toLowerCase()
+          .split(/[-_.\s]+/)
+          .some((token) => token.length >= 3 && value.toLowerCase().includes(token));
 
         return {
           text: value,
-          ...(repeatsKey ? {} : { prefix: key }),
+          ...(shown !== '' && !repeatsKey ? { prefix: shown } : {}),
           prefixFg: PALETTE.dim,
           fg: PALETTE.activityFg,
           flatFg: PALETTE.inkText,

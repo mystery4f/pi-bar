@@ -29,6 +29,10 @@ statuses = true
 
 [statuses]
 max_items = 6
+hide_values = ["✓ clean"]
+
+[statuses.labels]
+pi-lens-issues = "lens"
 
 [colors]
 model = "#005b95"
@@ -82,6 +86,14 @@ time that falls inside.
 
 `statuses.max_items` — how many extension statuses the third row may show, default `6`.
 The row keeps the leftmost ones and drops the rest.
+
+`statuses.labels` — a shorter name per status key, e.g. `pi-lens-issues = "lens"`. A key the
+value already repeats stays off anyway, and a two-letter fragment such as `pi` never counts as
+a repetition.
+
+`statuses.hide_values` — values never shown, e.g. `["✓ clean"]` for a status that only means
+"nothing to report". A hidden status does not use up `max_items`, so the next key takes its
+place.
 
 `colors.*` — `#rrggbb` overrides for the palette. Valid names are `text`, `dim`, `sep`,
 `inkText`, `inkBlue`, `inkGreen`, `inkYellow`, `inkRed`, `model`, `thinking`,

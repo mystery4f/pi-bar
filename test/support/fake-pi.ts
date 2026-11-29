@@ -29,6 +29,8 @@ export interface Harness {
   setBranch(branch: string | null): void;
   setSessionName(name: string | undefined): void;
   setStatus(key: string, text: string): void;
+  /** Widgets mounted by anything under test, keyed the way pi keys them. */
+  widgets(): Map<string, unknown>;
   /** Warning texts the entry point sent to the user, e.g. a broken config file. */
   notifies(): string[];
   clearStatus(key: string): void;
@@ -65,6 +67,7 @@ export function createHarness(options: HarnessOptions = {}): Harness {
 
   const handlers = new Map<string, RegisteredHandler[]>();
   const statuses = new Map<string, string>();
+  const widgets = new Map<string, unknown>();
   const notifies: string[] = [];
   let branch: string | null = 'main';
   let sessionName = options.sessionName;
@@ -97,6 +100,10 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     }),
     ui: {
       setWorkingVisible() {},
+      setWidget(key: string, content: unknown) {
+        if (content === undefined) widgets.delete(key);
+        else widgets.set(key, content);
+      },
       notify: (message: string) => notifies.push(message),
       setFooter(factory: (tuiInstance: unknown, theme: unknown, data: unknown) => typeof footer) {
         footer = factory(tui, {}, footerData);
@@ -134,6 +141,7 @@ export function createHarness(options: HarnessOptions = {}): Harness {
     setSessionName(name) {
       sessionName = name;
     },
+    widgets: () => widgets,
     setStatus(key, text) {
       statuses.set(key, text);
     },

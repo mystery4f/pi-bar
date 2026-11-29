@@ -1,0 +1,3 @@
+ group/deepseek-flash  medium  59% 
+   work/pi-bar │  main 
+  lens ●2E !2W │ LSP ✓ │ ctx 89/150 
