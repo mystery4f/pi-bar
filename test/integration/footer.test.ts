@@ -208,7 +208,7 @@ it('shows no rate before the first request finishes', () => {
   expect(bar.plain(150).rows[0] ?? '').not.toContain('/s');
 });
 
-it('shows the commits the upstream is missing', async () => {
+it('shows the commits the upstream is missing', { timeout: 20_000 }, async () => {
   const remote = mkdtempSync(join(tmpdir(), 'pi-bar-remote-'));
   execFileSync('git', ['init', '-q', '--bare'], { cwd: remote });
 

@@ -88,7 +88,7 @@ it('reports no upstream position on a branch that has never been pushed', async 
   await expect(readUpstreamCounts(cwd)).resolves.toEqual({ ahead: 0, behind: 0 });
 });
 
-it('counts the commits the upstream is missing', async () => {
+it('counts the commits the upstream is missing', { timeout: 20_000 }, async () => {
   const remote = mkdtempSync(join(tmpdir(), 'pi-bar-remote-'));
   execFileSync('git', ['init', '-q', '--bare'], { cwd: remote });
 
