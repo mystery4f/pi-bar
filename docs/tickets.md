@@ -29,9 +29,9 @@ Blocks on: T1. Blocks: T3, T4, T5, T6.
 Blocks on: T2. Blocks: T5.
 
 - At 200 columns every configured segment is visible in full.
-- Narrowing the terminal swaps the lowest `collapse_order` segment to its
-  `collapsed_template` before anything is cut.
-- A segment with `collapse_order` and no `collapsed_template` disappears once its turn comes.
+- Narrowing the terminal swaps the lowest `collapse` rank segment to its `collapsed` text
+  before anything is cut.
+- A segment with a `collapse` rank and no `collapsed` text disappears once its turn comes.
 - No rendered line is wider than the terminal at any width from 20 to 300 columns.
 
 ## T4 — The bar shows context pressure
@@ -47,7 +47,7 @@ Blocks on: T2. Blocks: none.
 
 Blocks on: T3. Blocks: none.
 
-- The cwd segment shows the directory name, and the configured template can show the full path.
+- The cwd segment shows the last two directory levels of the cwd.
 - The git segment shows the branch of the repository containing the cwd.
 - Dirty, staged, ahead and behind states each render their configured colour.
 - Outside a repository, and in a detached HEAD, the git segment renders nothing and nothing errors.
