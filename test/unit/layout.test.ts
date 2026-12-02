@@ -42,6 +42,12 @@ describe('renderLine flat', () => {
     expect(line).toBe('  kept ');
   });
 
+  it('treats whitespace-only and zero-width segments as empty', () => {
+    const row = [segment('kept'), segment('\u00a0'), segment('\u200b'), segment('also')];
+
+    expect(stripAnsi(renderLine(row, 80, 'flat'))).toBe('  kept │ also ');
+  });
+
   it('keeps multi-line status text on one line', () => {
     const line = stripAnsi(renderLine([segment('two\nlines\there')], 80, 'flat'));
 

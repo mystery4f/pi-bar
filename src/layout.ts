@@ -79,6 +79,14 @@ const singleLine = (text: string): string =>
     .replace(/ {2,}/g, ' ')
     .trimEnd();
 
+/**
+ * A status may contain nothing but invisible characters — a non-breaking space from a
+ * formatter, a zero-width mark from an icon set. `length > 0` lets those through and the
+ * row draws an empty slot between two separators, so emptiness is measured on what shows.
+ */
+const BLANK = /[\s\u200b-\u200d]/g;
+const hasVisibleText = (text: string): boolean => text.replace(BLANK, '').length > 0;
+
 /** One segment's text, prefix first, with no background of its own. */
 const segmentText = (segment: Segment, color: RGB): string =>
   (segment.prefix === undefined ? '' : `${fg(segment.prefixFg ?? PALETTE.dim)}${singleLine(segment.prefix)} `) +
@@ -121,7 +129,7 @@ const flatLine = (list: readonly Segment[]): string => {
 export function renderLine(segments: readonly Segment[], width: number, style: LineStyle): string {
   const draw = (list: readonly Segment[]): string => (style === 'block' ? blockLine(list) : flatLine(list));
   const show = (list: readonly Segment[]): string => {
-    const usable = list.filter((segment) => singleLine(segment.text).length > 0);
+    const usable = list.filter((segment) => hasVisibleText(segment.text));
     return usable.length === 0 ? '' : `${draw(usable)}${RESET}`;
   };
 
