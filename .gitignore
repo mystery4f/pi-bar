@@ -3,6 +3,8 @@ dist/
 coverage/
 *.tsbuildinfo
 *.log
+# the lockfile is a local artifact: installs rewrite it per platform and npm version
+package-lock.json
 # local plugin state (runtime data, not source)
 .pi/
 # scratch space for previews and upstream clones
