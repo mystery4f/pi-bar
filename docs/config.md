@@ -54,7 +54,7 @@ a slate background, so the family matches without the bottom rows competing. `bl
 |---|---|
 | `activity` | the spinner and running tool names |
 | `model` | the provider and the model, as `provider/id` |
-| `thinking` | the thinking level (`think:off` when unset) |
+| `thinking` | the thinking level, `max` or `medium`; an unset level shows nothing |
 | `context` | the context percentage |
 | `rates` | `out 160 t/s`, the session's output-token throughput |
 | `elapsed` | `12s`, how long the current turn has run (`1m05s` past a minute); the last turn's time stays on screen after it ends |

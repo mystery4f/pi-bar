@@ -26,7 +26,7 @@ const logRateSample = (sample: RateSample): void => {
 };
 const SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
-/** Token counts read at a glance: 1860 -> `1860`, 186000 -> `186K`, 1860000 -> `1.9M`. */
+/** Counts read at a glance: 960 -> `960`, 1860 -> `2K`, 186000 -> `186K`, 1860000 -> `1.9M`. */
 const compact = (count: number): string => {
   if (count < 1000) return String(count);
 
@@ -208,8 +208,9 @@ export function createBar(tui: TUI, config: BarConfig): Bar {
         collapse: 3,
         collapsed: modelId.split('/').pop() ?? modelId,
       }),
-      ...keep(config.segments.thinking, {
-        text: thinking === '' ? 'think:off' : thinking,
+      // An unset level has nothing to say, so it costs no space and no `think:off` placeholder.
+      ...keep(config.segments.thinking && thinking !== '', {
+        text: thinking,
         fg: PALETTE.text,
         bg: PALETTE.thinking,
         collapse: 2,
@@ -275,7 +276,7 @@ export function createBar(tui: TUI, config: BarConfig): Bar {
       }),
       // Both halves stay silent at zero: a clean tree says nothing, and one-sided edits half a bar.
       ...keep(config.segments.changes && changes.insertions > 0, {
-        text: `+${changes.insertions}`,
+        text: `+${compact(changes.insertions)}`,
         fg: PALETTE.inkGreen,
         flatFg: PALETTE.inkGreen,
         bg: PALETTE.activity,
@@ -283,7 +284,7 @@ export function createBar(tui: TUI, config: BarConfig): Bar {
         collapse: 3,
       }),
       ...keep(config.segments.changes && changes.deletions > 0, {
-        text: `-${changes.deletions}`,
+        text: `-${compact(changes.deletions)}`,
         fg: PALETTE.inkRed,
         flatFg: PALETTE.inkRed,
         bg: PALETTE.activity,
